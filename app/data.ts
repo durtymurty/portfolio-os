@@ -47,7 +47,12 @@ export interface Project {
     /** Finished, user-facing features (never list planned or partial work here). */
     features?: string[];
     /** Real problems hit while building it and how they were solved. */
-    challenges?: { title: string; detail: string }[];
+    challenges?: {
+      title: string;
+      detail: string;
+      /** Overrides the default "Issue NN" tag, for a card that isn't a problem and fix. */
+      label?: string;
+    }[];
     /** Number of figure slots to show; unfilled slots render as "photo pending". 0 hides figures. */
     photoSlots: number;
   };
@@ -101,7 +106,20 @@ export const SKILLS: SkillGroup[] = [
   { category: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Flutter"] },
   { category: "Backend", items: ["Node.js", "Express.js", "REST APIs"] },
   { category: "Tools", items: ["Git", "GitHub", "AWS", "VS Code"] },
-  { category: "AI/ML", items: ["Python", "Ollama", "Sentence Transformers", "LLM Evaluation", "Streamlit", "scikit-learn"] },
+  {
+    category: "AI/ML",
+    items: [
+      "Python",
+      "Computer Vision",
+      "OpenCV",
+      "YOLO",
+      "Ollama",
+      "Sentence Transformers",
+      "LLM Evaluation",
+      "Streamlit",
+      "scikit-learn",
+    ],
+  },
   {
     category: "Engineering",
     items: [
@@ -112,6 +130,8 @@ export const SKILLS: SkillGroup[] = [
       "Design for Manufacturing",
       "Robotics Prototyping",
       "Failure Analysis",
+      "SystemVerilog & Vivado (coursework)",
+      "RISC-V Assembly (coursework)",
     ],
   },
 ];
@@ -214,6 +234,18 @@ export const PROJECTS: Project[] = [
           title: "GitHub Actions cron was unreliable in production",
           detail: "The first scheduler ran on GitHub Actions cron, which managed only about 8 runs over several weeks. The scheduler was rebuilt on Supabase pg_cron, running every minute.",
         },
+        {
+          title: "Failures nobody noticed",
+          detail: "A post failed on Instagram and went unseen for hours, because the alert fired only once. An hourly Telegram reminder now repeats for any post still failed or only partly posted, with a stop-reminding option for posts deliberately left half-posted, and Instagram's media-not-ready error retries with backoff.",
+        },
+        {
+          title: "A silent three-day outage",
+          detail: "A third-party database auth bug broke every query for three days, with no alert possible. The app gained a fallback, an hourly outage alert, and a hold on posts more than three hours overdue rather than publishing them in a burst, plus an external GitHub Actions monitor — which dropped most of its scheduled runs, about 22 of roughly 86 expected, so it is a backstop rather than hourly coverage.",
+        },
+        {
+          title: "A full-app audit",
+          detail: "A pass over the whole app found four bugs: a daylight-saving offset error, posts stuck in publishing, Post now retries stranding a post, and tight serverless timing. All four are fixed, and the test suite grew past 100 tests.",
+        },
       ],
       photoSlots: 0,
     },
@@ -307,6 +339,59 @@ export const PROJECTS: Project[] = [
     github: "https://github.com/durtymurty/portfolio-os",
     emoji: "🖥️",
     color: "#f97316",
+  },
+  {
+    slug: "cone-lane-detection",
+    kind: "software",
+    name: "Cone and Lane Detection",
+    description: "Detects traffic cones and lane lines in driving video, using a custom-trained YOLO model for cones and classical OpenCV for lanes.",
+    tech: ["Python", "OpenCV", "YOLOv8 (Ultralytics)", "Roboflow", "Google Colab"],
+    emoji: "🚦",
+    color: "#0ea5e9",
+    highlight: "Completed",
+    details: [
+      "Trained a custom YOLOv8 cone detector on a ~13k-image street-scene dataset in Google Colab",
+      "Built a lane-line pipeline with Canny edges, a road mask, and Hough lines, plus smoothing",
+      "One script runs both, with per-clip presets that toggle lanes and cones",
+    ],
+    caseStudy: {
+      contributions: [
+        "Every frame is resized to 1280×720 before processing",
+        "Lane detection converts the frame to grayscale, applies a Gaussian blur, and runs Canny edge detection",
+        "A polygon road mask keeps only the road area, and a probabilistic Hough transform finds line segments inside it",
+        "A slope filter drops near-horizontal lines, and the remaining segments are averaged by slope sign into one left and one right lane line",
+        "Each lane line is smoothed against the previous frame, and dropped after 10 frames without a detection",
+        "Cone detection runs the custom YOLOv8 model, drawing labeled boxes at a 0.25 confidence threshold",
+      ],
+      challenges: [
+        {
+          title: "The stock model didn't know cones",
+          detail: "The stock YOLO model misidentified cones as other objects, so the project moved to a custom-trained detector.",
+        },
+        {
+          title: "Close-up training images, full-screen boxes",
+          detail: "A first custom model trained only on close-up cone images drew full-screen false boxes, so it was retrained on a street-scene dataset.",
+        },
+        {
+          title: "Colab kept disconnecting",
+          detail: "Free Colab sessions kept disconnecting mid-training, so checkpoints were saved to Google Drive and training resumed from them.",
+        },
+        {
+          title: "One setting didn't fit both clips",
+          detail: "Lane detection failed on the street clip while cones gave false positives on the highway clip, so the script gained per-clip presets that toggle lanes and cones.",
+        },
+        {
+          title: "Lines crossing at the horizon",
+          detail: "On a second highway clip the lane lines crossed at the horizon, until the road mask and settings were adjusted.",
+        },
+        {
+          label: "Note",
+          title: "Known limitations",
+          detail: "It misses far-away cones, needs per-clip tuning, and the smoothing adds a little lag.",
+        },
+      ],
+      photoSlots: 6,
+    },
   },
 ];
 

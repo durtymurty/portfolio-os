@@ -153,7 +153,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {challenges.map((c, i) => (
                 <li key={c.title} className="crop flex flex-col border border-rule bg-paper-raised p-5">
-                  <span className="annot text-accent">Issue {String(i + 1).padStart(2, "0")}</span>
+                  <span className="annot text-accent">{c.label ?? `Issue ${String(i + 1).padStart(2, "0")}`}</span>
                   <h3 className="mt-2 text-lg leading-snug font-semibold tracking-tight">{c.title}</h3>
                   <p className="mt-3 leading-relaxed text-ink-muted">{c.detail}</p>
                 </li>
