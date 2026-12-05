@@ -401,6 +401,16 @@ export const EDUCATION: Education[] = [
 
 export const EXPERIENCE: Experience[] = [
   {
+    role: "AI Training Data Engineer (Contract)",
+    company: "Handshake AI",
+    period: "Apr 2026 – Nov 2026",
+    bullets: [
+      "Authored terminal-based benchmark tasks for evaluating AI coding agents, including an ML data-preprocessing task refined over five design iterations",
+      "Wrote adversarial research prompts designed to find the limits of frontier AI models",
+      "Annotated and evaluated visual training data, including image question-answer pairs, video captions, and image-quality ratings",
+    ],
+  },
+  {
     role: "Aero & Chassis Team",
     company: "Cal Poly Racing",
     period: "Sep 2025 – Present",
