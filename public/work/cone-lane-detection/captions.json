@@ -1,0 +1,8 @@
+{
+  "01-frame.jpg": "Input frame",
+  "02-blur.jpg": "Grayscale + blur",
+  "03-edges.jpg": "Canny edges",
+  "04-masked.jpg": "Road mask applied",
+  "05-hough.jpg": "Hough line segments",
+  "06-result.jpg": "Final lane overlay"
+}
